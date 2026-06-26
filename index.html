@@ -137,6 +137,87 @@
   }
 
   @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+
+  /* ---- Live Tools ---- */
+  .tool-input{
+    font-family:'JetBrains Mono',monospace; font-size:13px;
+    background:var(--code-bg); color:var(--code-fg);
+    border:1px solid #44503f; border-radius:3px;
+    padding:8px 10px; width:100%; resize:vertical; display:block;
+    margin-bottom:6px;
+  }
+  input.tool-input{ resize:none; }
+  .tool-input:focus{ outline:2px solid var(--accent); }
+  .tool-output{
+    background:var(--code-bg); color:var(--code-fg);
+    font-family:'JetBrains Mono',monospace; font-size:12.5px;
+    border-radius:3px; padding:10px 12px; margin-top:4px;
+    max-height:340px; overflow-y:auto; border:1px solid #44503f;
+  }
+  .tool-output:empty{ display:none; }
+  .tool-btn{
+    font-family:'JetBrains Mono',monospace; font-size:12px;
+    background:#2c322a; color:#cfe0c8; border:1px solid #44503f;
+    border-radius:3px; padding:5px 12px; cursor:pointer; display:inline-block;
+  }
+  .tool-btn:hover{ background:#3a4236; }
+  .tool-label{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px;
+    color:var(--ink-soft); display:block; margin-bottom:3px;
+    text-transform:uppercase; letter-spacing:0.3px;
+  }
+  .tool-err{ color:#e07070; }
+  /* ROT-N */
+  .rot-item{ padding:3px 0; border-bottom:1px solid #2a2e28; display:flex; gap:10px; align-items:baseline; }
+  .rot-item:last-child{ border-bottom:none; }
+  .rot-item.best{ background:#1b2e17; border-radius:2px; padding:4px 6px; margin:0 -6px 1px; color:#a0e090; }
+  .rot-num{ color:#7f9e75; min-width:60px; flex-shrink:0; }
+  /* XOR */
+  .xor-item{ padding:3px 0; border-bottom:1px solid #2a2e28; display:flex; gap:10px; }
+  .xor-item:last-child{ border-bottom:none; }
+  .xor-key{ color:#7f9e75; min-width:110px; flex-shrink:0; }
+  .xor-text{ word-break:break-all; }
+  /* Frequency */
+  .freq-table{ display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:3px 12px; }
+  .freq-row{ display:flex; align-items:center; gap:5px; font-size:12px; }
+  .freq-letter{ min-width:14px; color:#cfe0c8; font-weight:700; }
+  .freq-bar-wrap{ flex:1; display:flex; flex-direction:column; gap:2px; }
+  .freq-bar{ height:7px; border-radius:1px; min-width:1px; }
+  .freq-bar.actual{ background:var(--accent); }
+  .freq-bar.ref{ background:#44503f; }
+  .freq-pct{ min-width:38px; text-align:right; font-size:11px; color:#7f9e75; }
+  /* Playfair */
+  .pf-grid{ display:grid; grid-template-columns:repeat(5,36px); gap:3px; margin:8px 0; }
+  .pf-cell{
+    width:36px; height:36px; display:flex; align-items:center; justify-content:center;
+    background:#2c322a; border:1px solid #44503f; border-radius:2px;
+    font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:700; color:var(--code-fg);
+  }
+  .pf-cell.used{ background:#1b2e17; border-color:var(--accent); color:#a0e090; }
+  .pf-result{ color:#a0e090; font-size:14px; margin:6px 0; }
+  .pf-steps{ color:#7f9e75; font-size:11.5px; line-height:1.9; word-break:break-word; }
+  /* Multi-base */
+  .mb-row{ padding:4px 0; border-bottom:1px solid #2a2e28; }
+  .mb-row:last-child{ border-bottom:none; }
+  .mb-label{ color:#7f9e75; }
+  .mb-row.printable{ border-left:3px solid #5a9e50; padding-left:8px; margin-left:-8px; }
+  .mb-row.printable .mb-label::after{ content:' ✓'; color:#5a9e50; }
+  /* Zero-width */
+  .zw-marker{
+    display:inline-block; font-family:'JetBrains Mono',monospace; font-size:10px;
+    background:#8b3e2a; color:#f8c4a8; border-radius:2px; padding:0 3px;
+    line-height:1.4; vertical-align:baseline; margin:0 1px;
+  }
+  .zw-list{ margin-top:7px; font-size:11.5px; color:#7f9e75; }
+  /* Port lookup */
+  .port-row{ padding:3px 0; }
+  .port-proto{ color:var(--accent); }
+  /* chmod */
+  .chmod-table{ font-family:'JetBrains Mono',monospace; font-size:13px; border-collapse:collapse; }
+  .chmod-table th,.chmod-table td{ padding:5px 12px; text-align:center; border-bottom:1px solid #2a2e28; }
+  .chmod-table th{ font-size:11px; color:var(--ink-soft); text-transform:uppercase; }
+  .chmod-who{ text-align:left !important; color:var(--ink-soft); padding-right:16px; }
+  .chmod-cb{ width:16px; height:16px; accent-color:var(--accent); cursor:pointer; }
 </style>
 </head>
 <body>
@@ -162,6 +243,7 @@
   <a href="#wireshark">Wireshark</a>
   <a href="#linux">Linux</a>
   <a href="#crypto">Cryptography</a>
+  <a href="#livetools">Live Tools</a>
   <a href="#webexploit">Web Exploitation</a>
   <a href="#stego">Steganography</a>
   <a href="#forensics">Forensics</a>
@@ -599,6 +681,117 @@ for k in range(256):
     </div>
   </section>
 
+  <!-- ===================== LIVE TOOLS ===================== -->
+  <section class="cat" id="livetools">
+    <div class="cat-head"><span class="stamp-tag">LIVE TOOLS</span><h2>Interactive Utilities</h2><span class="cat-note">client-side · works offline</span></div>
+
+    <div class="entry" data-kw="rot caesar rotation shift brute force all 25 alphabet cipher decrypt encode decipher">
+      <h3>ROT-N Brute Forcer</h3>
+      <p>Paste ciphertext — all 25 shifts appear instantly. Best English-scoring result is moved to top and highlighted.</p>
+      <textarea class="tool-input" id="rot-input" rows="3" placeholder="Gur dhvpx oebja sbk whzcf bire gur ynml qbt..."></textarea>
+      <div id="rot-output" class="tool-output"></div>
+    </div>
+
+    <div class="entry" data-kw="xor single byte brute force hex raw text key 256 printable ascii decrypt cipher">
+      <h3>XOR Single-Byte Brute Forcer</h3>
+      <p>Hex string (even length) or raw text — auto-detected. Shows only outputs that are ≥80% printable ASCII.</p>
+      <input class="tool-input" id="xor-input" type="text" placeholder="e.g. 1a3b2c4d5e  or  raw ciphertext bytes" style="width:100%;">
+      <div id="xor-output" class="tool-output"></div>
+    </div>
+
+    <div class="entry" data-kw="frequency analysis letter substitution cipher english distribution bar chart histogram monoalphabetic etaoin">
+      <h3>Letter Frequency Analyzer</h3>
+      <p>Compare input distribution against English reference — spot substitution cipher mappings. <span style="color:#7f9e75;">Orange bar = input · Dark bar = English reference.</span></p>
+      <textarea class="tool-input" id="freq-input" rows="3" placeholder="Paste ciphertext here..."></textarea>
+      <div id="freq-output" class="tool-output"></div>
+    </div>
+
+    <div class="entry" data-kw="playfair cipher digraph key square grid 5x5 i j encode decode encrypt decrypt keyword filler double letters">
+      <h3>Playfair Cipher — Encode / Decode</h3>
+      <p>Builds the 5×5 key square (keyword letters highlighted), shows the digraph step-by-step breakdown, then the result.</p>
+      <div class="grid2" style="gap:10px;margin-bottom:8px;">
+        <div>
+          <label class="tool-label">Keyword</label>
+          <input class="tool-input" id="pf-key" type="text" placeholder="e.g. MONARCHY">
+        </div>
+        <div>
+          <label class="tool-label">Message (letters only)</label>
+          <input class="tool-input" id="pf-msg" type="text" placeholder="e.g. HELLO WORLD">
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:6px;">
+        <button class="tool-btn" onclick="playfairRun('encode')">Encode</button>
+        <button class="tool-btn" onclick="playfairRun('decode')">Decode</button>
+      </div>
+      <div id="pf-output" class="tool-output"></div>
+    </div>
+
+    <div class="entry" data-kw="google dork search operator site filetype intext exact phrase exclude osint query builder dorking">
+      <h3>Google Dork Builder</h3>
+      <div class="grid2" style="gap:8px;margin-bottom:8px;">
+        <div><label class="tool-label">site:</label><input class="tool-input" id="dk-site" type="text" placeholder="example.com" oninput="dorkBuild()"></div>
+        <div><label class="tool-label">filetype:</label><input class="tool-input" id="dk-ft" type="text" placeholder="pdf" oninput="dorkBuild()"></div>
+        <div><label class="tool-label">intext:</label><input class="tool-input" id="dk-intext" type="text" placeholder="flag{" oninput="dorkBuild()"></div>
+        <div><label class="tool-label">Exact phrase:</label><input class="tool-input" id="dk-phrase" type="text" placeholder="confidential report" oninput="dorkBuild()"></div>
+      </div>
+      <div style="margin-bottom:8px;"><label class="tool-label">Exclude terms (comma-separated):</label><input class="tool-input" id="dk-exclude" type="text" placeholder="spam, ads" oninput="dorkBuild()" style="width:100%;margin-bottom:0;"></div>
+      <div id="dork-query" style="background:var(--code-bg);border:1px solid #44503f;border-radius:3px;padding:8px 12px;margin-bottom:8px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--code-fg);word-break:break-all;min-height:32px;">(fill in fields above)</div>
+      <div style="display:flex;gap:8px;">
+        <button class="tool-btn" onclick="dorkCopy()">Copy query</button>
+        <a id="dork-link" href="#" target="_blank" class="tool-btn" style="text-decoration:none;opacity:0.4;">Open in Google</a>
+      </div>
+    </div>
+
+    <div class="entry" data-kw="base64 base32 hex ascii85 base85 decode auto detect multi layer encoding">
+      <h3>Multi-Base Auto-Decoder</h3>
+      <p>Simultaneously attempts Base64, Base32, Hex, and Base85/Ascii85. Green border = fully printable ASCII output.</p>
+      <input class="tool-input" id="mb-input" type="text" placeholder="e.g. SGVsbG8gV29ybGQ=" oninput="multiBaseDecode()" style="width:100%;">
+      <div id="mb-output" class="tool-output"></div>
+    </div>
+
+    <div class="entry" data-kw="cidr subnet mask network broadcast usable host range calculator ip address networking prefix">
+      <h3>CIDR / Subnet Calculator</h3>
+      <input class="tool-input" id="cidr-input" type="text" placeholder="e.g. 192.168.1.77/26" oninput="cidrCalc()" style="width:100%;max-width:300px;">
+      <div id="cidr-output" class="tool-output"></div>
+    </div>
+
+    <div class="entry" data-kw="zero width space joiner invisible unicode character steganography hidden message highlight zwsp zwnj zwj stego text binary encode">
+      <h3>Zero-Width / Invisible Character Highlighter</h3>
+      <p>Paste text — invisible Unicode characters are replaced with colored codepoint badges. If 8+ ZWSP/ZWJ chars found, binary decode is shown (ZWSP=0, ZWJ/ZWNJ=1).</p>
+      <textarea class="tool-input" id="zw-input" rows="4" placeholder="Paste text that may contain hidden zero-width characters..."></textarea>
+      <div id="zw-output" class="tool-output"></div>
+    </div>
+
+    <div class="entry" data-kw="port number protocol lookup reverse http ssh ftp dns smtp rdp vnc snmp ntp dhcp ldap kerberos smb nfs ike sip wireguard openvpn well-known">
+      <h3>Port Number Reverse-Lookup</h3>
+      <input class="tool-input" id="port-input" type="number" placeholder="e.g. 443" min="0" max="65535" oninput="portLookup()" style="width:160px;">
+      <div id="port-output" class="tool-output"></div>
+    </div>
+
+    <div class="entry" data-kw="chmod permissions octal rwx symbolic owner group other read write execute linux bidirectional calculator">
+      <h3>chmod Calculator (bidirectional)</h3>
+      <p>Tick boxes or type an octal number — both views stay in sync.</p>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px;">
+        <table class="chmod-table">
+          <thead><tr><th></th><th>r (4)</th><th>w (2)</th><th>x (1)</th></tr></thead>
+          <tbody>
+            <tr><td class="chmod-who">Owner</td><td><input type="checkbox" class="chmod-cb" data-who="0" data-bit="4" onchange="chmodFromBoxes()"></td><td><input type="checkbox" class="chmod-cb" data-who="0" data-bit="2" onchange="chmodFromBoxes()"></td><td><input type="checkbox" class="chmod-cb" data-who="0" data-bit="1" onchange="chmodFromBoxes()"></td></tr>
+            <tr><td class="chmod-who">Group</td><td><input type="checkbox" class="chmod-cb" data-who="1" data-bit="4" onchange="chmodFromBoxes()"></td><td><input type="checkbox" class="chmod-cb" data-who="1" data-bit="2" onchange="chmodFromBoxes()"></td><td><input type="checkbox" class="chmod-cb" data-who="1" data-bit="1" onchange="chmodFromBoxes()"></td></tr>
+            <tr><td class="chmod-who">Other</td><td><input type="checkbox" class="chmod-cb" data-who="2" data-bit="4" onchange="chmodFromBoxes()"></td><td><input type="checkbox" class="chmod-cb" data-who="2" data-bit="2" onchange="chmodFromBoxes()"></td><td><input type="checkbox" class="chmod-cb" data-who="2" data-bit="1" onchange="chmodFromBoxes()"></td></tr>
+          </tbody>
+        </table>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label class="tool-label">Octal</label>
+            <input class="tool-input" id="chmod-octal" type="text" maxlength="3" placeholder="755" oninput="chmodFromOctal()" style="width:72px;margin-bottom:0;">
+          </div>
+          <div id="chmod-symbolic" style="font-family:'JetBrains Mono',monospace;font-size:20px;letter-spacing:3px;color:var(--accent);">---------</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
   <!-- ===================== WEB EXPLOITATION ===================== -->
   <section class="cat" id="webexploit">
     <div class="cat-head"><span class="stamp-tag">WEB EXPLOIT</span><h2>Web Exploitation</h2></div>
@@ -987,6 +1180,348 @@ photorec disk.img<button class="copy-btn" onclick="copyBlock(this)">copy</button
       setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1200);
     });
   }
+
+  // ===================== LIVE TOOLS =====================
+
+  function escHtml(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // --- ROT-N Brute Forcer ---
+  (function(){
+    const inp=document.getElementById('rot-input');
+    const out=document.getElementById('rot-output');
+    if(!inp) return;
+    function rotShift(text,n){
+      return text.replace(/[a-zA-Z]/g,c=>{
+        const b=c<='Z'?65:97;
+        return String.fromCharCode((c.charCodeAt(0)-b+n)%26+b);
+      });
+    }
+    function scoreEn(text){
+      const t=text.toUpperCase();
+      let s=0;
+      const freq='ETAOINSHRDLUCMFWYPVBGKJQXZ';
+      for(const c of t){const i=freq.indexOf(c);if(i>=0)s+=(26-i);}
+      for(const w of ['THE','AND','ING','ION','ENT','FOR','ARE','THIS','THAT','WITH','HAVE','NOT','BUT','HAS']){
+        let p=-1; while((p=t.indexOf(w,p+1))!==-1) s+=60;
+      }
+      return s;
+    }
+    inp.addEventListener('input',function(){
+      const text=inp.value;
+      if(!text.trim()){out.innerHTML='';return;}
+      const shifts=[];
+      for(let n=1;n<=25;n++){const r=rotShift(text,n);shifts.push({n,r,score:scoreEn(r)});}
+      const bestN=shifts.reduce((a,b)=>b.score>a.score?b:a).n;
+      const bestScore=shifts.find(s=>s.n===bestN).score;
+      shifts.sort((a,b)=>a.n-b.n);
+      out.innerHTML=shifts.map(({n,r})=>{
+        const isBest=n===bestN&&bestScore>0;
+        const preview=r.length>130?r.slice(0,130)+'…':r;
+        return`<div class="rot-item${isBest?' best':''}">`+
+          `<span class="rot-num">ROT-${n}${isBest?' ★':''}</span>`+
+          `<span>${escHtml(preview)}</span></div>`;
+      }).join('');
+      if(bestScore>0){
+        const el=out.querySelector('.rot-item.best');
+        if(el) out.insertBefore(el,out.firstChild);
+      }
+    });
+  })();
+
+  // --- XOR Single-Byte Brute Forcer ---
+  (function(){
+    const inp=document.getElementById('xor-input');
+    const out=document.getElementById('xor-output');
+    if(!inp) return;
+    inp.addEventListener('input',function(){
+      const raw=inp.value;
+      if(!raw.trim()){out.innerHTML='';return;}
+      let bytes;
+      const stripped=raw.replace(/\s/g,'');
+      if(/^[0-9a-fA-F]+$/.test(stripped)&&stripped.length%2===0&&stripped.length>0){
+        bytes=new Uint8Array(stripped.length/2);
+        for(let i=0;i<stripped.length;i+=2) bytes[i/2]=parseInt(stripped.substr(i,2),16);
+      } else {
+        bytes=new Uint8Array([...raw].map(c=>c.charCodeAt(0)&0xff));
+      }
+      if(!bytes.length){out.innerHTML='';return;}
+      const results=[];
+      for(let k=0;k<256;k++){
+        const ob=new Uint8Array(bytes.length);
+        for(let i=0;i<bytes.length;i++) ob[i]=bytes[i]^k;
+        let pr=0;
+        for(const b of ob) if(b>=32&&b<127) pr++;
+        if(pr/bytes.length>0.8) results.push({k,text:String.fromCharCode(...ob)});
+      }
+      if(!results.length){out.innerHTML='<span class="tool-err">No mostly-printable results.</span>';return;}
+      out.innerHTML=results.map(({k,text})=>
+        `<div class="xor-item"><span class="xor-key">k=${k} (0x${k.toString(16).padStart(2,'0')})</span><span class="xor-text">${escHtml(text)}</span></div>`
+      ).join('');
+    });
+  })();
+
+  // --- Letter Frequency Analyzer ---
+  (function(){
+    const inp=document.getElementById('freq-input');
+    const out=document.getElementById('freq-output');
+    if(!inp) return;
+    const EN={A:8.17,B:1.49,C:2.78,D:4.25,E:12.70,F:2.23,G:2.02,H:6.09,I:6.97,J:0.15,K:0.77,L:4.03,M:2.41,N:6.75,O:7.51,P:1.93,Q:0.10,R:5.99,S:6.33,T:9.06,U:2.76,V:0.98,W:2.36,X:0.15,Y:1.97,Z:0.07};
+    inp.addEventListener('input',function(){
+      const text=inp.value.toUpperCase().replace(/[^A-Z]/g,'');
+      if(!text){out.innerHTML='';return;}
+      const cnt={};
+      for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') cnt[c]=0;
+      for(const c of text) cnt[c]++;
+      const total=text.length;
+      const maxRef=Math.max(...Object.values(EN));
+      const maxAct=Math.max(...Object.values(cnt))/total*100;
+      const maxBar=Math.max(maxAct,maxRef)||1;
+      const letters=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+      out.innerHTML='<div class="freq-table">'+
+        letters.map(c=>{
+          const pct=cnt[c]/total*100;
+          const ref=EN[c];
+          return`<div class="freq-row"><span class="freq-letter">${c}</span>`+
+            `<div class="freq-bar-wrap">`+
+            `<div class="freq-bar actual" style="width:${(pct/maxBar*100).toFixed(1)}%" title="${pct.toFixed(2)}%"></div>`+
+            `<div class="freq-bar ref" style="width:${(ref/maxBar*100).toFixed(1)}%" title="EN ${ref}%"></div>`+
+            `</div><span class="freq-pct">${pct.toFixed(1)}%</span></div>`;
+        }).join('')+'</div>';
+    });
+  })();
+
+  // --- Playfair Cipher ---
+  function buildPFSquare(kw){
+    const k=kw.toUpperCase().replace(/J/g,'I').replace(/[^A-Z]/g,'');
+    const seen=new Set(),sq=[];
+    for(const c of k+'ABCDEFGHIKLMNOPQRSTUVWXYZ'){if(!seen.has(c)){seen.add(c);sq.push(c);}}
+    return sq;
+  }
+  function pfMakeDigraphs(text,mode){
+    const letters=text.toUpperCase().replace(/J/g,'I').replace(/[^A-Z]/g,'');
+    if(mode==='decode'){
+      if(letters.length%2!==0) throw new Error('Ciphertext must have an even number of letters.');
+      const p=[];
+      for(let i=0;i<letters.length;i+=2) p.push([letters[i],letters[i+1]]);
+      return p;
+    }
+    const arr=[...letters],p=[];let i=0;
+    while(i<arr.length){
+      const a=arr[i];
+      if(i+1>=arr.length){p.push([a,a==='X'?'Q':'X']);i++;}
+      else{
+        const b=arr[i+1];
+        if(a===b){p.push([a,a==='X'?'Q':'X']);i++;}
+        else{p.push([a,b]);i+=2;}
+      }
+    }
+    return p;
+  }
+  function pfApply(sq,a,b,mode){
+    const fi=c=>{const i=sq.indexOf(c==='J'?'I':c);if(i<0)throw new Error('Letter not in square: '+c);return i;};
+    const ia=fi(a),ib=fi(b);
+    const ar=Math.floor(ia/5),ac=ia%5,br=Math.floor(ib/5),bc=ib%5;
+    const sh=mode==='encode'?1:4;
+    if(ar===br) return[sq[ar*5+(ac+sh)%5],sq[br*5+(bc+sh)%5]];
+    if(ac===bc) return[sq[((ar+sh)%5)*5+ac],sq[((br+sh)%5)*5+bc]];
+    return[sq[ar*5+bc],sq[br*5+ac]];
+  }
+  function playfairRun(mode){
+    const kw=document.getElementById('pf-key').value.trim();
+    const msg=document.getElementById('pf-msg').value.trim();
+    const out=document.getElementById('pf-output');
+    if(!kw||!msg){out.innerHTML='<span class="tool-err">Enter both keyword and message.</span>';return;}
+    try{
+      const sq=buildPFSquare(kw);
+      const digs=pfMakeDigraphs(msg,mode);
+      const pairs=digs.map(([a,b])=>pfApply(sq,a,b,mode));
+      const result=pairs.map(p=>p.join('')).join(' ');
+      const kwSet=new Set(kw.toUpperCase().replace(/J/g,'I').replace(/[^A-Z]/g,''));
+      const grid='<div class="pf-grid">'+sq.map(c=>`<div class="pf-cell${kwSet.has(c)?' used':''}">${c}</div>`).join('')+'</div>';
+      const steps='<div class="pf-steps">Steps: '+digs.map(([a,b],i)=>`${a}${b}→${pairs[i].join('')}`).join(' &thinsp;|&thinsp; ')+'</div>';
+      out.innerHTML=grid+`<div class="pf-result">${mode==='encode'?'Encoded':'Decoded'}: <strong>${escHtml(result)}</strong></div>`+steps;
+    }catch(e){out.innerHTML=`<span class="tool-err">${escHtml(e.message)}</span>`;}
+  }
+
+  // --- Google Dork Builder ---
+  function dorkBuild(){
+    const site=document.getElementById('dk-site').value.trim();
+    const ft=document.getElementById('dk-ft').value.trim();
+    const intext=document.getElementById('dk-intext').value.trim();
+    const phrase=document.getElementById('dk-phrase').value.trim();
+    const excl=document.getElementById('dk-exclude').value.trim();
+    const parts=[];
+    if(site) parts.push('site:'+site);
+    if(ft) parts.push('filetype:'+ft);
+    if(intext) parts.push('intext:"'+intext+'"');
+    if(phrase) parts.push('"'+phrase+'"');
+    if(excl) excl.split(',').map(s=>s.trim()).filter(Boolean).forEach(t=>parts.push('-'+t));
+    const q=parts.join(' ');
+    document.getElementById('dork-query').textContent=q||'(fill in fields above)';
+    const lEl=document.getElementById('dork-link');
+    if(q){lEl.href='https://www.google.com/search?q='+encodeURIComponent(q);lEl.style.opacity='1';}
+    else{lEl.href='#';lEl.style.opacity='0.4';}
+  }
+  function dorkCopy(){
+    const q=document.getElementById('dork-query').textContent;
+    if(!q||q==='(fill in fields above)') return;
+    navigator.clipboard.writeText(q).catch(()=>{});
+  }
+
+  // --- Multi-Base Auto-Decoder ---
+  function b32dec(s){
+    const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    s=s.replace(/=+$/,'');
+    let bits=0,val=0,out='';
+    for(const c of s){const i=A.indexOf(c);if(i<0)throw new Error('invalid');val=(val<<5)|i;bits+=5;if(bits>=8){bits-=8;out+=String.fromCharCode((val>>bits)&0xff);}}
+    return out;
+  }
+  function a85dec(s){
+    s=s.trim();
+    if(s.startsWith('<~'))s=s.slice(2);
+    if(s.endsWith('~>'))s=s.slice(0,-2);
+    s=s.replace(/\s/g,'');
+    let out='';
+    for(let i=0;i<s.length;){
+      if(s[i]==='z'){out+='\0\0\0\0';i++;continue;}
+      const grp=s.slice(i,i+5);
+      if(grp.length<2)throw new Error('invalid');
+      let v=0;
+      for(const c of grp.padEnd(5,'u')){const code=c.charCodeAt(0)-33;if(code<0||code>84)throw new Error('invalid');v=v*85+code;}
+      out+=[(v>>24)&0xff,(v>>16)&0xff,(v>>8)&0xff,v&0xff].slice(0,grp.length-1).map(b=>String.fromCharCode(b)).join('');
+      i+=5;
+    }
+    return out;
+  }
+  function multiBaseDecode(){
+    const raw=document.getElementById('mb-input').value;
+    const out=document.getElementById('mb-output');
+    if(!raw.trim()){out.innerHTML='';return;}
+    const isPrint=s=>/^[\x20-\x7E\t\r\n]*$/.test(s);
+    const rows=[];
+    try{const d=atob(raw.replace(/\s/g,''));rows.push({lbl:'Base64',v:d});}
+    catch(e){rows.push({lbl:'Base64',v:null,err:'not valid Base64'});}
+    const hs=raw.replace(/\s/g,'');
+    if(/^[0-9a-fA-F]+$/.test(hs)&&hs.length%2===0&&hs.length>0){
+      let d='';for(let i=0;i<hs.length;i+=2)d+=String.fromCharCode(parseInt(hs.substr(i,2),16));
+      rows.push({lbl:'Hex',v:d});
+    }else rows.push({lbl:'Hex',v:null,err:'not valid hex'});
+    try{rows.push({lbl:'Base32',v:b32dec(raw.replace(/\s/g,'').toUpperCase())});}
+    catch(e){rows.push({lbl:'Base32',v:null,err:'not valid Base32'});}
+    try{rows.push({lbl:'Base85/Ascii85',v:a85dec(raw)});}
+    catch(e){rows.push({lbl:'Base85/Ascii85',v:null,err:'not valid Ascii85'});}
+    out.innerHTML=rows.map(r=>{
+      if(r.v===null) return`<div class="mb-row"><span class="mb-label">${r.lbl}:</span> <span style="color:#4a4a3a;">${r.err}</span></div>`;
+      const ok=isPrint(r.v);
+      const preview=r.v.length>200?r.v.slice(0,200)+'…':r.v;
+      return`<div class="mb-row${ok?' printable':''}"><span class="mb-label">${r.lbl}:</span> ${escHtml(preview)}</div>`;
+    }).join('');
+  }
+
+  // --- CIDR / Subnet Calculator ---
+  function cidrCalc(){
+    const raw=document.getElementById('cidr-input').value.trim();
+    const out=document.getElementById('cidr-output');
+    if(!raw){out.innerHTML='';return;}
+    try{
+      const sl=raw.indexOf('/');
+      if(sl<0)throw new Error('Missing /prefix — use format: 192.168.1.1/24');
+      const pfx=parseInt(raw.slice(sl+1),10);
+      if(isNaN(pfx)||pfx<0||pfx>32)throw new Error('CIDR prefix must be 0–32');
+      const octs=raw.slice(0,sl).split('.').map(Number);
+      if(octs.length!==4||octs.some(o=>isNaN(o)||o<0||o>255))throw new Error('Invalid IPv4 address');
+      const ip=((octs[0]<<24)|(octs[1]<<16)|(octs[2]<<8)|octs[3])>>>0;
+      const mask=pfx===0?0:(0xffffffff<<(32-pfx))>>>0;
+      const net=(ip&mask)>>>0;
+      const bc=(net|(~mask>>>0))>>>0;
+      const iip=n=>[(n>>>24)&0xff,(n>>>16)&0xff,(n>>>8)&0xff,n&0xff].join('.');
+      let first,last,hosts;
+      if(pfx===32){first=net;last=bc;hosts=1;}
+      else if(pfx===31){first=net;last=bc;hosts=2;}
+      else{first=net+1;last=bc-1;hosts=Math.pow(2,32-pfx)-2;}
+      const rows=[['Subnet mask',iip(mask)],['Network ID',iip(net)],['Broadcast',iip(bc)],['First usable',iip(first)],['Last usable',iip(last)],['Usable hosts',hosts.toLocaleString()]];
+      out.innerHTML=rows.map(([k,v])=>`<div class="port-row"><span style="color:#7f9e75;display:inline-block;min-width:150px;">${k}</span><strong>${escHtml(String(v))}</strong></div>`).join('');
+    }catch(e){out.innerHTML=`<span class="tool-err">${escHtml(e.message)}</span>`;}
+  }
+
+  // --- Zero-Width / Invisible Character Highlighter ---
+  (function(){
+    const inp=document.getElementById('zw-input');
+    const out=document.getElementById('zw-output');
+    if(!inp) return;
+    const INV=new Map([
+      [0x200B,'ZWSP'],[0x200C,'ZWNJ'],[0x200D,'ZWJ'],[0xFEFF,'BOM'],
+      [0x00AD,'SHY'],[0x2060,'WJ'],[0x180E,'MVS'],[0x034F,'CGJ'],
+      [0x2061,'FA'],[0x2062,'IT'],[0x2063,'IS'],[0x2064,'IP'],
+    ]);
+    inp.addEventListener('input',function(){
+      const text=inp.value;
+      if(!text){out.innerHTML='';return;}
+      const found=[];let rendered='';
+      for(const c of text){
+        const cp=c.codePointAt(0);
+        if(INV.has(cp)){
+          const nm=INV.get(cp);
+          const hx=cp.toString(16).toUpperCase().padStart(4,'0');
+          rendered+=`<span class="zw-marker" title="U+${hx} ${nm}">U+${hx}</span>`;
+          found.push({cp,nm,hx});
+        }else rendered+=escHtml(c);
+      }
+      out.innerHTML=`<div style="line-height:2.2;word-break:break-all;">${rendered}</div>`;
+      if(found.length){
+        out.innerHTML+=`<div class="zw-list">Found ${found.length} invisible char${found.length>1?'s':''}: ${found.map(f=>`U+${f.hx}(${f.nm})`).join(', ')}</div>`;
+        const bits=found.map(f=>f.cp===0x200B?'0':(f.cp===0x200C||f.cp===0x200D)?'1':null).filter(x=>x!==null);
+        if(bits.length>=8){
+          let decoded='';
+          for(let i=0;i+8<=bits.length;i+=8){const b=parseInt(bits.slice(i,i+8).join(''),2);decoded+=b>=32&&b<127?String.fromCharCode(b):`[${b}]`;}
+          out.innerHTML+=`<div class="zw-list">Binary (ZWSP=0, ZWJ/ZWNJ=1): <code>${bits.join('')}</code> → ${escHtml(decoded)}</div>`;
+        }
+      }else out.innerHTML+='<div class="zw-list" style="color:#4a4a3a;">No invisible characters detected.</div>';
+    });
+  })();
+
+  // --- Port Reverse-Lookup ---
+  const PORT_DB={
+    20:'FTP (data)',21:'FTP (control)',22:'SSH',23:'Telnet',
+    25:'SMTP (server relay)',53:'DNS',67:'DHCP (server)',68:'DHCP (client)',
+    80:'HTTP',88:'Kerberos',110:'POP3',123:'NTP',
+    139:'NetBIOS / SMB (legacy)',143:'IMAP',161:'SNMP (queries)',162:'SNMP (traps)',
+    389:'LDAP',443:'HTTPS',445:'SMB',500:'IKE / IKEv2',
+    587:'SMTP (submission)',636:'LDAPS',993:'IMAPS',995:'POP3S',
+    1194:'OpenVPN (default)',2049:'NFS',3389:'RDP',4500:'IKEv2 NAT-T',
+    5060:'SIP',5061:'SIPS',5900:'VNC',8080:'HTTP (alternate)',
+    8443:'HTTPS (alternate)',51820:'WireGuard (default)',
+  };
+  function portLookup(){
+    const p=parseInt(document.getElementById('port-input').value,10);
+    const out=document.getElementById('port-output');
+    if(isNaN(p)||p<0||p>65535){out.innerHTML='';return;}
+    const m=PORT_DB[p];
+    out.innerHTML=m
+      ?`<div class="port-row">Port <strong>${p}</strong> → <span class="port-proto">${escHtml(m)}</span></div>`
+      :`<div style="color:#4a4a3a;">Port ${p} not in reference table.</div>`;
+  }
+
+  // --- chmod Calculator ---
+  function chmodSymbolic(vals){
+    document.getElementById('chmod-symbolic').textContent=vals.map(v=>(v&4?'r':'-')+(v&2?'w':'-')+(v&1?'x':'-')).join('');
+  }
+  function chmodFromBoxes(){
+    const vals=[0,0,0];
+    document.querySelectorAll('.chmod-cb').forEach(cb=>{if(cb.checked) vals[+cb.dataset.who]+=+cb.dataset.bit;});
+    document.getElementById('chmod-octal').value=vals.join('');
+    chmodSymbolic(vals);
+  }
+  function chmodFromOctal(){
+    const raw=document.getElementById('chmod-octal').value;
+    if(!/^[0-7]{1,3}$/.test(raw)) return;
+    const vals=raw.padStart(3,'0').split('').map(Number);
+    document.querySelectorAll('.chmod-cb').forEach(cb=>{cb.checked=(vals[+cb.dataset.who]&+cb.dataset.bit)!==0;});
+    chmodSymbolic(vals);
+  }
+  chmodSymbolic([0,0,0]);
 </script>
 
 </body>
