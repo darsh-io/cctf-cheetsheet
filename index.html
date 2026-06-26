@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CASE FILE // CCTF Field Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f1ecdf;
+    --paper-dim:#e7e0cc;
+    --ink:#201d16;
+    --ink-soft:#5b5747;
+    --stamp:#9c2b21;
+    --stamp-dim:#c98c84;
+    --code-bg:#1b1f1a;
+    --code-fg:#d9e3d4;
+    --line:#c9bfa1;
+    --accent:#b6711f;
+    --mark:#f0d27a;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.018) 0px, rgba(0,0,0,0.018) 1px, transparent 1px, transparent 3px);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+  }
+  a{color:var(--accent);}
+
+  header{
+    position:sticky; top:0; z-index:50;
+    background:var(--ink); color:var(--paper);
+    border-bottom:4px solid var(--stamp);
+    padding:14px 20px;
+  }
+  .header-inner{
+    max-width:1150px; margin:0 auto;
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .case-id{
+    font-family:'Special Elite',monospace; font-size:13px;
+    letter-spacing:1px; color:var(--stamp-dim); white-space:nowrap;
+  }
+  #search{
+    flex:1; min-width:200px;
+    background:#2a261c; border:1px solid #4a4534; color:var(--paper);
+    font-family:'JetBrains Mono',monospace; font-size:15px;
+    padding:9px 12px; border-radius:3px;
+  }
+  #search:focus{outline:2px solid var(--accent);}
+  #search::placeholder{color:#8c8771;}
+  .hit-count{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--stamp-dim); white-space:nowrap;}
+
+  .masthead{ max-width:1150px; margin:0 auto; padding:28px 20px 10px; }
+  .masthead h1{ font-family:'Special Elite',monospace; font-size:clamp(28px,4vw,42px); margin:0 0 6px; letter-spacing:0.5px; }
+  .masthead .sub{ color:var(--ink-soft); font-size:14px; max-width:720px; }
+  .redact-rule{
+    height:10px;
+    background:repeating-linear-gradient(90deg, var(--ink) 0 28px, transparent 28px 34px);
+    opacity:0.85; margin:18px 0 6px;
+  }
+
+  nav.toc{
+    max-width:1150px; margin:14px auto 0; padding:0 20px;
+    display:flex; gap:8px; flex-wrap:wrap;
+  }
+  nav.toc a{
+    font-family:'JetBrains Mono',monospace; font-size:12px; text-decoration:none;
+    color:var(--ink); background:var(--paper-dim); border:1px solid var(--line);
+    padding:6px 10px; border-radius:2px;
+  }
+  nav.toc a:hover{ border-color:var(--accent); color:var(--accent); }
+
+  main{ max-width:1150px; margin:0 auto; padding:20px; }
+  section.cat{ margin-top:38px; }
+  .cat-head{
+    display:flex; align-items:baseline; gap:12px;
+    border-bottom:2px solid var(--ink); padding-bottom:6px; margin-bottom:16px;
+  }
+  .stamp-tag{
+    font-family:'Special Elite',monospace; font-size:12px; letter-spacing:1.5px;
+    color:#fff; background:var(--stamp); padding:3px 9px; border-radius:2px;
+    transform:rotate(-1.5deg); box-shadow:1px 1px 0 rgba(0,0,0,0.25); white-space:nowrap;
+  }
+  .cat-head h2{ font-family:'Special Elite',monospace; font-size:22px; margin:0; }
+  .cat-head .cat-note{ font-size:12.5px; color:var(--ink-soft); }
+
+  .entry{
+    background:var(--paper-dim); border:1px solid var(--line); border-left:4px solid var(--accent);
+    border-radius:3px; padding:14px 16px; margin-bottom:12px;
+  }
+  .entry h3{ margin:0 0 6px; font-size:15.5px; font-weight:700; }
+  .entry h4{ margin:10px 0 4px; font-size:13.5px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.4px; }
+  .entry p{ margin:4px 0 8px; font-size:14px; color:var(--ink-soft); }
+  .entry.hidden{ display:none; }
+
+  code, .pill{
+    font-family:'JetBrains Mono',monospace; font-size:13px;
+    background:rgba(0,0,0,0.06); padding:1px 5px; border-radius:2px;
+  }
+
+  pre{
+    position:relative; background:var(--code-bg); color:var(--code-fg);
+    font-family:'JetBrains Mono',monospace; font-size:13px;
+    padding:10px 38px 10px 12px; border-radius:4px; overflow-x:auto; margin:6px 0;
+  }
+  pre .cmt{ color:#7f9e75; }
+  .copy-btn{
+    position:absolute; top:6px; right:6px;
+    font-family:'JetBrains Mono',monospace; font-size:11px;
+    background:#2c322a; color:#cfe0c8; border:1px solid #44503f; border-radius:3px;
+    padding:3px 7px; cursor:pointer;
+  }
+  .copy-btn:hover{ background:#3a4236; }
+  .copy-btn.copied{ background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; margin:6px 0; }
+  th,td{ text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ font-family:'JetBrains Mono',monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.5px; color:var(--ink-soft); }
+  ul.tight{ margin:4px 0; padding-left:20px; }
+  ul.tight li{ margin-bottom:3px; font-size:14px; }
+  .linkset a{ display:inline-block; margin:2px 6px 2px 0; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:700px){ .grid2{ grid-template-columns:1fr; } }
+
+  mark{ background:var(--mark); padding:0 1px; }
+
+  footer{
+    max-width:1150px; margin:40px auto 30px; padding:0 20px;
+    color:var(--ink-soft); font-size:12px; font-family:'JetBrains Mono',monospace;
+  }
+
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <span class="case-id">CASE FILE 2026-CCTF // EYES ONLY</span>
+    <input id="search" type="text" placeholder="Type to filter everything on this page... (e.g. 'subnet', 'repeater', 'idor', 'zone transfer')" autocomplete="off">
+    <span class="hit-count" id="hitCount"></span>
+  </div>
+</header>
+
+<div class="masthead">
+  <h1>CCTF Field Reference</h1>
+  <p class="sub">Personal lookup sheet for the YCEP Central CTF (non-advanced track). Identification heuristics, commands, and tool walkthroughs — built so the answer is one filter-keystroke away instead of a fresh search every time. Searching the web is allowed in-comp; this just removes the trip.</p>
+  <div class="redact-rule"></div>
+</div>
+
+<nav class="toc">
+  <a href="#triage">Triage</a>
+  <a href="#networking">Networking</a>
+  <a href="#protocols">Protocols</a>
+  <a href="#wireshark">Wireshark</a>
+  <a href="#linux">Linux</a>
+  <a href="#crypto">Cryptography</a>
+  <a href="#webexploit">Web Exploitation</a>
+  <a href="#stego">Steganography</a>
+  <a href="#forensics">Forensics</a>
+  <a href="#osint">OSINT</a>
+  <a href="#refs">Reference Tables</a>
+</nav>
+
+<main id="content">
+
+  <!-- ===================== TRIAGE ===================== -->
+  <section class="cat" id="triage">
+    <div class="cat-head"><span class="stamp-tag">START HERE</span><h2>First 60 Seconds Triage</h2></div>
+
+    <div class="entry" data-kw="file command magic bytes identify unknown file type">
+      <h3>Don't know what the file is</h3>
+      <p>Always run this before guessing. Extension lies; the file command and magic bytes don't.</p>
+      <pre><span class="cmt"># on Linux/WSL/Mac</span>
+file chal
+xxd chal | head        <span class="cmt"># eyeball the first few bytes, check magic-bytes table below</span>
+strings chal | grep -i flag<button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+    </div>
+
+    <div class="entry" data-kw="what category cipher decision tree text looks like">
+      <h3>"What category is this even?" — quick signal table</h3>
+      <table>
+        <tr><th>You see</th><th>Likely category</th></tr>
+        <tr><td>Only letters, weird distribution, maybe spaces preserved</td><td>Classical cipher — Crypto</td></tr>
+        <tr><td>Long string of A-Za-z0-9+/= </td><td>Base64 — Crypto</td></tr>
+        <tr><td>.pcap / "capture" / "traffic" given</td><td>Networking / Wireshark</td></tr>
+        <tr><td>Image/audio/video file, "hidden somewhere" wording</td><td>Steganography</td></tr>
+        <tr><td>.img, .dd, .mem, .vmdk, zip with password, "find evidence of"</td><td>Forensics</td></tr>
+        <tr><td>"find this person/place", a photo, username, social post</td><td>OSINT</td></tr>
+        <tr><td>A URL / login page given</td><td>Web Exploitation</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== NETWORKING ===================== -->
+  <section class="cat" id="networking">
+    <div class="cat-head"><span class="stamp-tag">NETWORKING</span><h2>Networking Fundamentals</h2></div>
+
+    <div class="entry" data-kw="ip address ipv4 ipv6 class public private range octet">
+      <h3>IP addresses</h3>
+      <p>IPv4 = four 8-bit octets (0–255 each), e.g. <code>192.168.1.10</code>. IPv6 = eight groups of 4 hex digits, e.g. <code>2001:0db8::1</code> (consecutive zero groups can be collapsed once with <code>::</code>).</p>
+      <table>
+        <tr><th>Private (non-routable) ranges</th><th>Notes</th></tr>
+        <tr><td><code>10.0.0.0 – 10.255.255.255</code></td><td>10.0.0.0/8 — large orgs</td></tr>
+        <tr><td><code>172.16.0.0 – 172.31.255.255</code></td><td>172.16.0.0/12 — mid-size</td></tr>
+        <tr><td><code>192.168.0.0 – 192.168.255.255</code></td><td>192.168.0.0/16 — home/small office, most common in challenges</td></tr>
+        <tr><td><code>127.0.0.1</code></td><td>loopback — "this machine", aka localhost</td></tr>
+        <tr><td><code>169.254.x.x</code></td><td>APIPA — device couldn't reach a DHCP server</td></tr>
+      </table>
+      <p>If a packet capture shows traffic to/from a private range talking to a public IP, that's the LAN device and its internet-facing hop — useful for spotting who's "inside" vs "outside" in a scenario.</p>
+    </div>
+
+    <div class="entry" data-kw="subnet mask cidr notation network host id calculation">
+      <h3>Subnet masks &amp; CIDR</h3>
+      <p>A subnet mask splits an IP into <strong>network ID</strong> (which network) and <strong>host ID</strong> (which device on that network). CIDR notation (<code>/24</code>) is shorthand for how many leading bits are the network portion.</p>
+      <table>
+        <tr><th>CIDR</th><th>Subnet mask</th><th>Hosts per subnet</th></tr>
+        <tr><td>/24</td><td>255.255.255.0</td><td>254</td></tr>
+        <tr><td>/25</td><td>255.255.255.128</td><td>126</td></tr>
+        <tr><td>/26</td><td>255.255.255.192</td><td>62</td></tr>
+        <tr><td>/27</td><td>255.255.255.224</td><td>30</td></tr>
+        <tr><td>/28</td><td>255.255.255.240</td><td>14</td></tr>
+        <tr><td>/30</td><td>255.255.255.252</td><td>2 (point-to-point links)</td></tr>
+      </table>
+      <p><strong>Worked example:</strong> <code>192.168.1.77/26</code> → mask is 255.255.255.<u>192</u>. Block size = 256-192 = 64, so subnets start at .0, .64, .128, .192. 77 falls in the .64 block → Network ID = <code>192.168.1.64</code>, Broadcast = <code>192.168.1.127</code>, host range = .65–.126. The Host ID is just "77 within that block."</p>
+    </div>
+
+    <div class="entry" data-kw="hostname domain name fqdn difference">
+      <h3>Hostnames vs Domain names vs FQDN</h3>
+      <ul class="tight">
+        <li><strong>Hostname</strong> — the label of one specific machine, e.g. <code>printer-2f</code> or <code>web01</code></li>
+        <li><strong>Domain name</strong> — the namespace it belongs to, e.g. <code>example.com</code></li>
+        <li><strong>FQDN</strong> (Fully Qualified Domain Name) — both combined, e.g. <code>web01.example.com</code> — uniquely identifies that exact machine on the internet</li>
+      </ul>
+    </div>
+
+    <div class="entry" data-kw="network devices router switch hub firewall access point modem ids ips proxy">
+      <h3>Network devices — what each one actually does</h3>
+      <table>
+        <tr><th>Device</th><th>Role</th></tr>
+        <tr><td>Hub</td><td>Repeats every signal to every port — no intelligence, basically obsolete (Layer 1)</td></tr>
+        <tr><td>Switch</td><td>Forwards frames only to the correct port using MAC addresses (Layer 2)</td></tr>
+        <tr><td>Router</td><td>Forwards packets between different networks using IP addresses (Layer 3)</td></tr>
+        <tr><td>Firewall</td><td>Filters traffic based on rules (IP, port, protocol, sometimes content)</td></tr>
+        <tr><td>Access Point (AP)</td><td>Bridges WiFi devices into a wired network</td></tr>
+        <tr><td>Modem</td><td>Converts signals between your ISP's medium (cable/fibre/DSL) and Ethernet</td></tr>
+        <tr><td>IDS / IPS</td><td>Detects (IDS) or actively blocks (IPS) malicious traffic patterns</td></tr>
+        <tr><td>Proxy</td><td>Sits between client and server, forwarding/inspecting/modifying requests (this is what Burp does)</td></tr>
+      </table>
+    </div>
+
+    <div class="entry" data-kw="tcp ip stack osi model layers compare 4 layer 7 layer">
+      <h3>TCP/IP stack vs OSI model</h3>
+      <table>
+        <tr><th>TCP/IP layer</th><th>Roughly = OSI layers</th><th>Examples</th></tr>
+        <tr><td>Application</td><td>7 Application, 6 Presentation, 5 Session</td><td>HTTP, DNS, FTP, SMTP, SSH</td></tr>
+        <tr><td>Transport</td><td>4 Transport</td><td>TCP, UDP</td></tr>
+        <tr><td>Internet</td><td>3 Network</td><td>IP, ICMP, routing</td></tr>
+        <tr><td>Link / Network Access</td><td>2 Data Link, 1 Physical</td><td>Ethernet, WiFi (802.11), ARP, MAC addresses</td></tr>
+      </table>
+      <p>Mnemonic for remembering encapsulation order top-to-bottom: <strong>D</strong>ata, <strong>S</strong>egments, <strong>P</strong>ackets, <strong>F</strong>rames, <strong>B</strong>its ("Don't Sit Patiently Friend, Behave").</p>
+    </div>
+
+    <div class="entry" data-kw="arp ethernet wifi 802.11 mac address layer 2">
+      <h3>ARP / Ethernet / WiFi (802.11)</h3>
+      <ul class="tight">
+        <li><strong>ARP</strong> (Address Resolution Protocol) — resolves an IP address to a MAC address on the local network ("who has 192.168.1.1? tell me your MAC"). Look for ARP storms/spoofing in suspicious pcaps — one IP suddenly "owned" by multiple MACs is a red flag (ARP poisoning/MITM).</li>
+        <li><strong>Ethernet</strong> — the wired Layer 2 framing standard; frames are addressed by MAC, not IP.</li>
+        <li><strong>WiFi (802.11)</strong> — wireless equivalent of Ethernet at Layer 2; look out for terms like SSID (network name), WPA2/WPA3 (encryption), deauth frames (used in WiFi attacks), and the 4-way handshake (captured to crack WPA passwords offline).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== PROTOCOLS ===================== -->
+  <section class="cat" id="protocols">
+    <div class="cat-head"><span class="stamp-tag">PROTOCOLS</span><h2>Protocol Reference</h2><span class="cat-note">memorize the ports — they're free points</span></div>
+
+    <div class="entry" data-kw="http https web port 80 443">
+      <h4>Web</h4>
+      <table>
+        <tr><th>Protocol</th><th>Port</th><th>Transport</th><th>What it does</th></tr>
+        <tr><td>HTTP</td><td>80</td><td>TCP</td><td>Plaintext web traffic — fully readable in Wireshark</td></tr>
+        <tr><td>HTTPS</td><td>443</td><td>TCP</td><td>HTTP wrapped in TLS encryption — needs the session key to read in-flight (see SSLKEYLOGFILE below)</td></tr>
+      </table>
+    </div>
+
+    <div class="entry" data-kw="mail smtp imap pop3 port 25 143 110">
+      <h4>Mail</h4>
+      <table>
+        <tr><th>Protocol</th><th>Port</th><th>Transport</th><th>What it does</th></tr>
+        <tr><td>SMTP</td><td>25 (relay), 587 (submission)</td><td>TCP</td><td>Sending mail server-to-server / client-to-server</td></tr>
+        <tr><td>IMAP</td><td>143 (993 TLS)</td><td>TCP</td><td>Reading mail, keeps it synced on the server</td></tr>
+        <tr><td>POP3</td><td>110 (995 TLS)</td><td>TCP</td><td>Reading mail, typically downloads &amp; removes from server</td></tr>
+      </table>
+    </div>
+
+    <div class="entry" data-kw="ssh telnet rdp vnc remote access port 22 23 3389 5900">
+      <h4>Remote access</h4>
+      <table>
+        <tr><th>Protocol</th><th>Port</th><th>Transport</th><th>What it does</th></tr>
+        <tr><td>SSH</td><td>22</td><td>TCP</td><td>Encrypted remote shell/file transfer</td></tr>
+        <tr><td>Telnet</td><td>23</td><td>TCP</td><td>Unencrypted remote shell — if you see this in a pcap, credentials are probably sitting in plaintext in the stream</td></tr>
+        <tr><td>RDP</td><td>3389</td><td>TCP</td><td>Windows Remote Desktop (full GUI)</td></tr>
+        <tr><td>VNC</td><td>5900</td><td>TCP</td><td>Cross-platform remote desktop, often weakly authenticated</td></tr>
+      </table>
+    </div>
+
+    <div class="entry" data-kw="dns dhcp ntp snmp ldap kerberos infrastructure management ports">
+      <h4>Infrastructure / management</h4>
+      <table>
+        <tr><th>Protocol</th><th>Port</th><th>Transport</th><th>What it does</th></tr>
+        <tr><td>DNS</td><td>53</td><td>UDP (TCP for large/zone transfer)</td><td>Domain name ↔ IP resolution</td></tr>
+        <tr><td>DHCP</td><td>67 (server), 68 (client)</td><td>UDP</td><td>Auto-assigns IP/gateway/DNS to new devices on join</td></tr>
+        <tr><td>NTP</td><td>123</td><td>UDP</td><td>Clock synchronisation</td></tr>
+        <tr><td>SNMP</td><td>161 (queries), 162 (traps)</td><td>UDP</td><td>Monitoring/managing network devices — watch for default "public" community string</td></tr>
+        <tr><td>LDAP</td><td>389 (636 TLS)</td><td>TCP</td><td>Directory service — looking up users/groups/permissions (e.g. Active Directory)</td></tr>
+        <tr><td>Kerberos</td><td>88</td><td>TCP/UDP</td><td>Ticket-based authentication, used heavily with AD/LDAP environments</td></tr>
+      </table>
+    </div>
+
+    <div class="entry" data-kw="ipsec ike openvpn wireguard vpn security ports">
+      <h4>VPN / tunnel security</h4>
+      <table>
+        <tr><th>Protocol</th><th>Port</th><th>Transport</th><th>What it does</th></tr>
+        <tr><td>IKE / IKEv2</td><td>500, 4500 (NAT-T)</td><td>UDP</td><td>Negotiates the security association/keys for IPSec</td></tr>
+        <tr><td>IPSec</td><td>protocols 50 (ESP)/51 (AH), no real "port"</td><td>—</td><td>Encrypts/authenticates IP packets directly; the actual VPN tunnel that IKE set up</td></tr>
+        <tr><td>OpenVPN</td><td>1194 (default)</td><td>UDP (or TCP)</td><td>Popular open-source VPN, runs as its own encrypted tunnel</td></tr>
+        <tr><td>WireGuard</td><td>51820 (default)</td><td>UDP</td><td>Modern, lightweight VPN protocol — much smaller codebase/config than IPSec</td></tr>
+      </table>
+    </div>
+
+    <div class="entry" data-kw="sip rtp voip voice media ports">
+      <h4>Voice / media (VoIP)</h4>
+      <table>
+        <tr><th>Protocol</th><th>Port</th><th>Transport</th><th>What it does</th></tr>
+        <tr><td>SIP</td><td>5060 (5061 TLS)</td><td>TCP/UDP</td><td>Sets up/tears down the call (signalling) — who's calling who, codecs negotiated</td></tr>
+        <tr><td>RTP</td><td>dynamic, negotiated via SIP/SDP (commonly 16384–32767)</td><td>UDP</td><td>Carries the actual audio/video stream once the call is set up</td></tr>
+      </table>
+      <p>If a pcap has SIP, there's almost certainly RTP nearby carrying actual audio — Wireshark can reconstruct and play it (see Wireshark VoIP section below).</p>
+    </div>
+
+    <div class="entry" data-kw="ftp smb nfs file sharing ports">
+      <h4>File sharing</h4>
+      <table>
+        <tr><th>Protocol</th><th>Port</th><th>Transport</th><th>What it does</th></tr>
+        <tr><td>FTP</td><td>21 (control), 20 (active data)</td><td>TCP</td><td>File transfer — plaintext by default, creds visible in a pcap</td></tr>
+        <tr><td>SMB</td><td>445 (139 legacy)</td><td>TCP</td><td>Windows file/printer sharing</td></tr>
+        <tr><td>NFS</td><td>2049</td><td>TCP/UDP</td><td>Unix/Linux network file sharing</td></tr>
+      </table>
+    </div>
+
+    <div class="entry" data-kw="tcp udp icmp ip arp core transport network protocols">
+      <h4>Core transport / network layer</h4>
+      <table>
+        <tr><th>Protocol</th><th>What it does</th></tr>
+        <tr><td>TCP</td><td>Connection-oriented, reliable, ordered — 3-way handshake (SYN, SYN-ACK, ACK)</td></tr>
+        <tr><td>UDP</td><td>Connectionless, fire-and-forget — faster, no delivery guarantee, used by DNS/DHCP/VoIP/streaming</td></tr>
+        <tr><td>ICMP</td><td>Diagnostics/errors — ping (echo request/reply), traceroute, "destination unreachable"</td></tr>
+        <tr><td>IP</td><td>Addressing &amp; routing packets between networks (the "IP" in TCP/IP)</td></tr>
+        <tr><td>ARP</td><td>IP ↔ MAC resolution on the local segment (see Networking section)</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== WIRESHARK ===================== -->
+  <section class="cat" id="wireshark">
+    <div class="cat-head"><span class="stamp-tag">WIRESHARK</span><h2>Wireshark Deep Dive</h2></div>
+
+    <div class="entry" data-kw="capture filter vs display filter difference syntax">
+      <h3>Capture filters vs display filters — don't mix them up</h3>
+      <p><strong>Capture filters</strong> are applied <em>while recording</em> (BPF syntax, e.g. <code>port 80</code>) — irrelevant once you're given a finished .pcap. <strong>Display filters</strong> are what you type into the bar at the top of an opened Wireshark window to narrow what's shown — this is what you'll actually use in CTFs, and the syntax below is all display-filter syntax.</p>
+    </div>
+
+    <div class="entry" data-kw="wireshark display filter syntax cheatsheet ip port http dns tcp">
+      <h3>Display filter cheatsheet</h3>
+      <table>
+        <tr><th>Filter</th><th>Shows</th></tr>
+        <tr><td><code>ip.addr == 10.0.0.5</code></td><td>any traffic to/from this IP</td></tr>
+        <tr><td><code>ip.src == 10.0.0.5</code> / <code>ip.dst == ...</code></td><td>only as source / only as destination</td></tr>
+        <tr><td><code>tcp.port == 443</code> / <code>udp.port == 53</code></td><td>traffic on a specific port, either transport</td></tr>
+        <tr><td><code>http</code></td><td>all HTTP requests/responses</td></tr>
+        <tr><td><code>http.request.method == "POST"</code></td><td>only POST requests (logins, form submits)</td></tr>
+        <tr><td><code>http.request.uri contains "login"</code></td><td>requests to a URI containing a string</td></tr>
+        <tr><td><code>dns</code></td><td>all DNS queries/responses</td></tr>
+        <tr><td><code>dns.qry.name contains "evil"</code></td><td>DNS lookups for names containing a string</td></tr>
+        <tr><td><code>tcp.flags.syn==1 && tcp.flags.ack==0</code></td><td>SYN-only packets — connection attempts / scan activity</td></tr>
+        <tr><td><code>tcp.analysis.retransmission</code></td><td>retransmitted packets — sign of packet loss or a struggling connection</td></tr>
+        <tr><td><code>tcp contains "flag"</code> / <code>frame contains "flag"</code></td><td>raw byte search for a string anywhere in the packet</td></tr>
+        <tr><td><code>arp</code></td><td>all ARP traffic — good for spotting ARP spoofing</td></tr>
+        <tr><td><code>icmp</code></td><td>pings / traceroutes / network errors</td></tr>
+        <tr><td><code>ftp || ftp-data</code></td><td>FTP control + actual file transfer traffic</td></tr>
+        <tr><td><code>smb2</code></td><td>modern SMB file-sharing traffic</td></tr>
+        <tr><td><code>tls.handshake.type == 1</code></td><td>TLS Client Hello packets only — useful to see what domains were requested (SNI) even when payload is encrypted</td></tr>
+        <tr><td><code>eth.addr == aa:bb:cc:dd:ee:ff</code></td><td>traffic involving a specific MAC address</td></tr>
+      </table>
+      <p>Combine with <code>&&</code> (and), <code>||</code> (or), <code>!</code> (not) — e.g. <code>ip.addr==10.0.0.5 && tcp.port==80</code>.</p>
+    </div>
+
+    <div class="entry" data-kw="follow tcp stream http stream udp stream conversation reconstruct">
+      <h3>Follow Stream — reconstruct a whole conversation</h3>
+      <p>Right-click any packet → <strong>Follow → TCP Stream</strong> (or HTTP/UDP/TLS Stream). This reassembles the entire back-and-forth into one readable view — by far the fastest way to read a login attempt, a chat, or a file transfer instead of clicking packet-by-packet. Toggle the dropdown in that window to view "entire conversation" or just client→server / server→client.</p>
+    </div>
+
+    <div class="entry" data-kw="export objects http file extract download wireshark">
+      <h3>Export Objects — pull out transferred files directly</h3>
+      <p><strong>File → Export Objects → HTTP</strong> (or SMB/IMF) lists every file that was transferred in the capture and lets you save it straight to disk — no manual stream-reassembly needed if it's a downloaded image, zip, etc.</p>
+    </div>
+
+    <div class="entry" data-kw="voip voice call rtp telephony menu playback audio sip">
+      <h3>VoIP / RTP audio playback</h3>
+      <p>If the capture contains SIP+RTP: <strong>Telephony → VoIP Calls</strong> lists every call detected. Select one → <strong>Play Streams</strong> to literally listen to the reconstructed audio. <strong>Telephony → RTP → RTP Streams</strong> also works directly if SIP signalling isn't present and RTP is just floating on its own.</p>
+    </div>
+
+    <div class="entry" data-kw="sslkeylog tls decrypt https premaster secret wireshark">
+      <h3>Decrypting HTTPS/TLS — SSLKEYLOGFILE</h3>
+      <p>Wireshark can't decrypt TLS traffic by magic — it needs the session keys. If a challenge gives you a <strong>key log file</strong> alongside the pcap (common in SSL/TLS-focused challenges), point Wireshark at it:</p>
+      <pre>Edit → Preferences → Protocols → TLS
+→ "(Pre)-Master-Secret log filename" → browse to the keylog file<button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+      <p>Once set, encrypted HTTPS traffic in that capture decrypts automatically and shows up readable under the <code>http</code> filter. If you're generating your own traffic to study this (not decrypting a given file), browsers will write this log themselves when you set the environment variable before launching:</p>
+      <pre>export SSLKEYLOGFILE=~/keylog.txt   <span class="cmt"># then launch Chrome/Firefox from this same shell</span><button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+    </div>
+
+    <div class="entry" data-kw="statistics protocol hierarchy conversations endpoints wireshark overview">
+      <h3>Statistics menu — fast overview of a big capture</h3>
+      <ul class="tight">
+        <li><strong>Statistics → Protocol Hierarchy</strong> — what protocols are even present, and in what volume. Good first move on an unfamiliar large pcap.</li>
+        <li><strong>Statistics → Conversations</strong> — every IP pair that talked, sortable by bytes — instantly spot the "biggest" or most unusual conversation.</li>
+        <li><strong>Statistics → Endpoints</strong> — every unique IP/MAC seen, useful for spotting an out-of-place address.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== LINUX ===================== -->
+  <section class="cat" id="linux">
+    <div class="cat-head"><span class="stamp-tag">LINUX</span><h2>Linux Essentials</h2></div>
+
+    <div class="entry" data-kw="linux navigation commands ls cd pwd cat find grep">
+      <h3>Navigation &amp; search</h3>
+      <table>
+        <tr><th>Command</th><th>Use</th></tr>
+        <tr><td><code>pwd</code></td><td>print current directory</td></tr>
+        <tr><td><code>ls -la</code></td><td>list all files including hidden (dotfiles) with permissions</td></tr>
+        <tr><td><code>cd path</code></td><td>change directory; <code>cd ..</code> up one, <code>cd ~</code> home</td></tr>
+        <tr><td><code>cat file</code></td><td>print whole file</td></tr>
+        <tr><td><code>less file</code></td><td>scrollable page-by-page view, better for long files</td></tr>
+        <tr><td><code>find / -name "flag*" 2>/dev/null</code></td><td>search the whole filesystem for files named like "flag"</td></tr>
+        <tr><td><code>grep -ri "flag{" .</code></td><td>recursively search file contents, case-insensitive</td></tr>
+        <tr><td><code>which / whereis cmd</code></td><td>locate where a binary lives</td></tr>
+      </table>
+    </div>
+
+    <div class="entry" data-kw="linux permissions chmod rwx octal numeric read write execute">
+      <h3>File permissions — rwx and chmod</h3>
+      <p><code>ls -l</code> shows something like <code>-rwxr-xr--</code>: first char is file type, then three groups of <strong>r/w/x</strong> for <strong>owner / group / others</strong>.</p>
+      <table>
+        <tr><th>Symbol</th><th>Meaning</th><th>Numeric value</th></tr>
+        <tr><td>r</td><td>read</td><td>4</td></tr>
+        <tr><td>w</td><td>write</td><td>2</td></tr>
+        <tr><td>x</td><td>execute</td><td>1</td></tr>
+      </table>
+      <p>Add the values per group to get the chmod number, e.g. <code>rwxr-xr--</code> = owner(4+2+1=7) group(4+0+1=5) others(4+0+0=4) → <code>chmod 754 file</code>.</p>
+      <pre>chmod 755 script.sh    <span class="cmt"># owner rwx, everyone else r-x — common for "make executable"</span>
+chmod +x script.sh     <span class="cmt"># shortcut: just add execute for everyone</span><button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+      <p>In CTFs: a file with unexpectedly loose permissions (world-writable script run by root, SUID bit set on an odd binary — shown as <code>s</code> instead of <code>x</code>, e.g. <code>-rwsr-xr-x</code>) is a classic privilege-escalation hint.</p>
+    </div>
+
+    <div class="entry" data-kw="linux users groups passwd shadow sudo su whoami id">
+      <h3>Users &amp; groups</h3>
+      <table>
+        <tr><th>Command / file</th><th>Use</th></tr>
+        <tr><td><code>whoami</code></td><td>current username</td></tr>
+        <tr><td><code>id</code></td><td>current user's UID, GID, and group memberships</td></tr>
+        <tr><td><code>/etc/passwd</code></td><td>list of all users (username:x:UID:GID:comment:home:shell) — readable by everyone</td></tr>
+        <tr><td><code>/etc/group</code></td><td>list of all groups and their members</td></tr>
+        <tr><td><code>/etc/shadow</code></td><td>actual password hashes — only readable as root, a juicy forensics target if perms are misconfigured</td></tr>
+        <tr><td><code>sudo cmd</code></td><td>run one command as root (if you're in the sudoers list)</td></tr>
+        <tr><td><code>su user</code></td><td>switch to another user entirely (asks for their password)</td></tr>
+        <tr><td><code>sudo -l</code></td><td>list what you're specifically allowed to run as root — check this early on any box</td></tr>
+      </table>
+    </div>
+
+    <div class="entry" data-kw="linux process network commands ps netstat ss ifconfig ip a">
+      <h3>Useful situational-awareness commands</h3>
+      <pre>ps aux                  <span class="cmt"># every running process</span>
+ss -tulnp               <span class="cmt"># listening ports + the process behind each (modern replacement for netstat)</span>
+ip a                    <span class="cmt"># network interfaces + assigned IPs (ifconfig is the older equivalent)</span>
+history                 <span class="cmt"># previously run commands — sometimes leaks creds typed in plaintext</span><button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+    </div>
+  </section>
+
+  <!-- ===================== CRYPTO ===================== -->
+  <section class="cat" id="crypto">
+    <div class="cat-head"><span class="stamp-tag">CRYPTO</span><h2>Cryptography</h2></div>
+
+    <div class="entry" data-kw="caesar rot13 rotation shift cipher brute force">
+      <h3>Caesar / ROT-N</h3>
+      <p>Letters shifted by a fixed amount. If it's English and short, just brute force all 25 shifts by eye — faster than a tool lookup.</p>
+      <div class="linkset">
+        <a href="https://www.dcode.fr/caesar-cipher" target="_blank">dcode.fr Caesar (auto-bruteforce)</a>
+        <a href="https://rot13.com/" target="_blank">rot13.com</a>
+      </div>
+    </div>
+
+    <div class="entry" data-kw="vigenere keyed cipher repeating key">
+      <h3>Vigenère</h3>
+      <p>Caesar with a repeating keyword instead of fixed shift. Need the key — look for it in challenge text/title, or it's crackable via Kasiski analysis if ciphertext is long enough.</p>
+      <div class="linkset"><a href="https://www.dcode.fr/vigenere-cipher" target="_blank">dcode.fr Vigenère solver</a></div>
+    </div>
+
+    <div class="entry" data-kw="playfair cipher digraph key square grid 5x5 i j combined">
+      <h3>Playfair cipher</h3>
+      <p>Encrypts pairs of letters (digraphs) using a 5×5 grid built from a keyword (duplicate letters dropped, <code>I</code>/<code>J</code> merged into one cell, remaining alphabet fills the rest).</p>
+      <ul class="tight">
+        <li>Split plaintext into digraphs; if a pair has two identical letters, insert an <code>X</code> between them; pad a lone trailing letter with <code>X</code></li>
+        <li>If both letters are in the <strong>same row</strong> → replace each with the letter immediately to its right (wrap around)</li>
+        <li>If both letters are in the <strong>same column</strong> → replace each with the letter immediately below it (wrap around)</li>
+        <li>Otherwise they form a <strong>rectangle</strong> → swap each letter with the one in its own row but the other letter's column</li>
+      </ul>
+      <p>Tell-tale sign you're looking at Playfair: ciphertext length is even, and you're told/can guess a keyword.</p>
+      <div class="linkset"><a href="https://www.dcode.fr/playfair-cipher" target="_blank">dcode.fr Playfair solver</a></div>
+    </div>
+
+    <div class="entry" data-kw="substitution cipher monoalphabetic frequency analysis">
+      <h3>Substitution cipher</h3>
+      <p>Each letter maps 1:1 to another letter, mapping doesn't change. Frequency analysis: E, T, A, O, I, N are most common in English; single-letter words are usually "I" or "A".</p>
+      <div class="linkset"><a href="https://quipqiup.com/" target="_blank">quipqiup.com (auto-solver, paste ciphertext)</a></div>
+    </div>
+
+    <div class="entry" data-kw="rail fence transposition columnar zigzag cipher">
+      <h3>Rail Fence / Transposition</h3>
+      <p>Letters reordered, not substituted — same letter frequency as plaintext, that's the tell. Rail fence zigzags across N rails; columnar transposition reorders by columns under a keyword.</p>
+      <div class="linkset"><a href="https://www.dcode.fr/rail-fence-cipher" target="_blank">dcode.fr Rail Fence</a></div>
+    </div>
+
+    <div class="entry" data-kw="morse code dots dashes audio beeps">
+      <h3>Morse code</h3>
+      <p>Dots/dashes, or short/long beeps in audio. Watch for 3 dots/3 dashes/3 dots = SOS as a quick visual anchor.</p>
+      <div class="linkset"><a href="https://morsecode.world/international/translator.html" target="_blank">morsecode.world translator</a></div>
+    </div>
+
+    <div class="entry" data-kw="base64 base32 base16 base85 encode decode">
+      <h3>Base64 / Base32 / Base85 / Hex</h3>
+      <table>
+        <tr><th>Looks like</th><th>It's probably</th></tr>
+        <tr><td>A-Za-z0-9+/ ending in = or ==</td><td>Base64</td></tr>
+        <tr><td>Only A-Z2-7, often padded with =</td><td>Base32</td></tr>
+        <tr><td>Only 0-9A-F, even length</td><td>Hex</td></tr>
+        <tr><td>Dense ASCII with punctuation, starts/ends weird</td><td>Base85/Ascii85</td></tr>
+      </table>
+      <pre>echo "<span class="cmt">STRING</span>" | base64 -d
+echo "<span class="cmt">48656c6c6f</span>" | xxd -r -p   <span class="cmt"># hex -> bytes</span><button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+      <p>Repeated/chained encoding ("encoded twice") is common — if decode output is still printable junk, decode again.</p>
+      <div class="linkset"><a href="https://gchq.github.io/CyberChef/" target="_blank">CyberChef — "Magic" wand auto-detects multi-layer encodings</a></div>
+    </div>
+
+    <div class="entry" data-kw="binary ascii decimal hex octal number base conversion">
+      <h3>Binary / Decimal / Hex / Octal text</h3>
+      <p>Groups of 8 binary digits = 1 ASCII char. Convert in your head for short strings using the ASCII table below, or:</p>
+      <div class="linkset"><a href="https://www.rapidtables.com/convert/number/binary-to-ascii.html" target="_blank">binary-to-ASCII converter</a></div>
+    </div>
+
+    <div class="entry" data-kw="xor cipher key repeating brute force single byte">
+      <h3>XOR</h3>
+      <p>If ciphertext is binary-looking and a short key is hinted, it's XOR. Single-byte XOR: brute force all 256 keys, check for readable output. Multi-byte: needs the key from elsewhere in the challenge.</p>
+      <pre>python3 -c "
+data = bytes.fromhex('<span class="cmt">HEXDATA</span>')
+for k in range(256):
+    out = bytes(b ^ k for b in data)
+    if b'flag' in out.lower(): print(k, out)
+"<button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+    </div>
+
+    <div class="entry" data-kw="hash identify md5 sha1 sha256 crack hashcat">
+      <h3>Identifying &amp; cracking hashes</h3>
+      <table>
+        <tr><th>Length (hex chars)</th><th>Likely</th></tr>
+        <tr><td>32</td><td>MD5</td></tr>
+        <tr><td>40</td><td>SHA-1</td></tr>
+        <tr><td>64</td><td>SHA-256</td></tr>
+      </table>
+      <p>For cracking common/weak passwords, just paste the hash into a lookup DB first — far faster than running hashcat for an easy challenge:</p>
+      <div class="linkset">
+        <a href="https://crackstation.net/" target="_blank">CrackStation (lookup, free)</a>
+        <a href="https://hashes.com/en/decrypt/hash" target="_blank">hashes.com</a>
+      </div>
+    </div>
+
+    <div class="entry" data-kw="cyberchef recipe tool all in one decoder">
+      <h3>CyberChef — the one tool worth knowing cold</h3>
+      <p>Drag in operations (From Base64 → From Hex → ROT13 ...) and chain them; the "Magic" operation will often auto-guess the whole chain for you. Bookmark it, you'll use it constantly.</p>
+      <div class="linkset"><a href="https://gchq.github.io/CyberChef/" target="_blank">gchq.github.io/CyberChef</a></div>
+    </div>
+  </section>
+
+  <!-- ===================== WEB EXPLOITATION ===================== -->
+  <section class="cat" id="webexploit">
+    <div class="cat-head"><span class="stamp-tag">WEB EXPLOIT</span><h2>Web Exploitation</h2></div>
+
+    <div class="entry" data-kw="view source page inspect element devtools comment robots">
+      <h3>First moves on any web challenge</h3>
+      <ul class="tight">
+        <li><code>Ctrl+U</code> view-source — check HTML comments, hidden form fields, linked JS files</li>
+        <li><code>F12</code> DevTools → Network tab — watch requests as you click around</li>
+        <li>Application/Storage tab — check cookies, localStorage, sessionStorage for anything suspicious</li>
+        <li>Always check <code>/robots.txt</code> and <code>/sitemap.xml</code> — sometimes literally lists the hidden page</li>
+      </ul>
+    </div>
+
+    <div class="entry" data-kw="burpsuite burp suite proxy setup intercept certificate install foxyproxy">
+      <h3>Burp Suite — proxy setup</h3>
+      <p>Burp sits between your browser and the target as a man-in-the-middle proxy, so you can see/edit every request before it leaves.</p>
+      <ol class="tight" style="padding-left:20px;">
+        <li>Open Burp → Proxy tab → confirm listener is on <code>127.0.0.1:8080</code></li>
+        <li>Set your browser's proxy to that address/port (or use the FoxyProxy extension to toggle it on/off quickly)</li>
+        <li>For HTTPS targets: visit <code>http://burpsuite</code> (or <code>burp/cert</code>) in the proxied browser to download Burp's CA cert, then install/trust it — otherwise every HTTPS site throws certificate errors</li>
+        <li><strong>Proxy → Intercept</strong> toggle: ON pauses every request so you can edit it before forwarding; OFF just logs everything to history without pausing — leave it OFF unless you specifically need to edit a request live</li>
+      </ol>
+    </div>
+
+    <div class="entry" data-kw="burp repeater resend edit request manual">
+      <h3>Burp Repeater — manually replay &amp; edit requests</h3>
+      <p>Right-click any request in Proxy → HTTP history → <strong>Send to Repeater</strong> (or <code>Ctrl+R</code>). Edit headers, parameters, or body freely on the left, hit Send, see the raw response on the right instantly. This is your main tool for testing SQLi/IDOR/auth payloads without re-clicking through the UI each time.</p>
+    </div>
+
+    <div class="entry" data-kw="burp intruder fuzzing brute force payload sniper cluster bomb pitchfork battering ram">
+      <h3>Burp Intruder — automated fuzzing/brute force</h3>
+      <p>Send a request to Intruder, mark the part you want to vary with <code>§</code> markers (e.g. <code>username=§admin§</code>), load a payload list, choose an attack type:</p>
+      <table>
+        <tr><th>Attack type</th><th>Use case</th></tr>
+        <tr><td>Sniper</td><td>one payload set, cycles through one position at a time — most common, e.g. brute-forcing a single password field</td></tr>
+        <tr><td>Battering ram</td><td>same single payload inserted into all marked positions simultaneously</td></tr>
+        <tr><td>Pitchfork</td><td>multiple payload lists, one per position, marched in parallel (payload list 1 pos 1 ↔ payload list 2 pos 2, same index)</td></tr>
+        <tr><td>Cluster bomb</td><td>multiple payload lists, tries every combination — e.g. username list × password list</td></tr>
+      </table>
+      <p>Free Community Edition throttles Intruder speed — fine for small wordlists in a CTF, just budget the time.</p>
+    </div>
+
+    <div class="entry" data-kw="burp decoder encode decode base64 url hex quick">
+      <h3>Burp Decoder</h3>
+      <p>Quick built-in encode/decode panel (URL, Base64, Hex, HTML entities, etc.) — functionally a smaller CyberChef baked into Burp so you don't have to alt-tab.</p>
+    </div>
+
+    <div class="entry" data-kw="sql injection sqli union based error blind login bypass payload">
+      <h3>SQL Injection (SQLi)</h3>
+      <p>Happens when user input gets concatenated straight into a SQL query instead of being parameterized.</p>
+      <h4>Login bypass (boolean-based)</h4>
+      <pre>' OR '1'='1
+admin'--
+admin' #<button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+      <p>The trailing <code>--</code> or <code>#</code> comments out the rest of the original query (e.g. the password check), so the login passes purely on the username clause being always-true.</p>
+      <h4>Finding column count for UNION-based extraction</h4>
+      <pre>' ORDER BY 1--    <span class="cmt"># keep increasing until it errors — that tells you how many columns the query has</span>
+' UNION SELECT 1,2,3--   <span class="cmt"># once you know column count, pull real data into one of these slots</span>
+' UNION SELECT username,password,3 FROM users--<button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+      <p>Types to know by name: <strong>in-band</strong> (union/error-based — data comes back directly in the response), <strong>blind boolean</strong> (page behaves differently true vs false, no data shown), <strong>blind time-based</strong> (use <code>SLEEP()</code>/<code>WAITFOR</code> and measure response delay when you can't see any output at all).</p>
+    </div>
+
+    <div class="entry" data-kw="xss cross site scripting reflected stored dom payload alert script">
+      <h3>XSS (Cross-Site Scripting)</h3>
+      <p>Injecting JS that the victim's browser executes because the app reflected your input into the page without sanitizing it.</p>
+      <table>
+        <tr><th>Type</th><th>Where the payload lives</th></tr>
+        <tr><td>Reflected</td><td>in the URL/request, only fires for whoever clicks that specific crafted link</td></tr>
+        <tr><td>Stored</td><td>saved server-side (comment, profile field) — fires for every visitor who later views that page</td></tr>
+        <tr><td>DOM-based</td><td>never touches the server — a client-side JS bug reads attacker input and writes it unsafely into the page</td></tr>
+      </table>
+      <pre>&lt;script&gt;alert(1)&lt;/script&gt;
+&lt;img src=x onerror=alert(1)&gt;     <span class="cmt"># works when &lt;script&gt; tags get filtered</span>
+&lt;svg onload=alert(1)&gt;<button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+      <p>Test anywhere input gets echoed back: search boxes, comment fields, profile names, URL query params shown on the page.</p>
+    </div>
+
+    <div class="entry" data-kw="idor insecure direct object reference id parameter change unauthorized">
+      <h3>IDOR (Insecure Direct Object Reference)</h3>
+      <p>The app trusts an ID/reference straight from the request without checking you're actually allowed to access that object. Test by changing a numeric/sequential ID in a request to a value that should belong to someone else (e.g. <code>?user_id=104</code> → <code>?user_id=105</code>, or a file/order/invoice ID) and see if you get their data back. Burp Repeater is the natural tool for this — change the ID, resend, compare.</p>
+    </div>
+
+    <div class="entry" data-kw="broken access control forced browsing privilege escalation admin page">
+      <h3>Broken Access Control</h3>
+      <p>The umbrella category IDOR sits under — any case where the app fails to enforce "is this user actually allowed to do/see this." Beyond IDOR, also test:</p>
+      <ul class="tight">
+        <li><strong>Forced browsing</strong> — guess/request admin-looking paths directly (<code>/admin</code>, <code>/dashboard</code>) even with no visible link to them</li>
+        <li><strong>Missing function-level checks</strong> — a regular user calling an API endpoint that should be admin-only and it just... works</li>
+        <li><strong>Role manipulation</strong> — editing a role/permission value in a cookie or JWT payload (e.g. <code>"role":"user"</code> → <code>"role":"admin"</code>) if the server doesn't re-verify it</li>
+      </ul>
+    </div>
+
+    <div class="entry" data-kw="broken authentication weak session default credentials brute force rate limit">
+      <h3>Broken Authentication</h3>
+      <p>Flaws in how the app verifies identity or manages sessions. Things to check:</p>
+      <ul class="tight">
+        <li>Default/common credentials — try <code>admin:admin</code>, <code>admin:password</code> first, always</li>
+        <li>No rate-limiting on login — a few hundred attempts via Intruder might just work</li>
+        <li>Predictable session tokens (sequential, or just base64 of a username) — decode and inspect any cookie/token you're issued</li>
+        <li>Password reset flaws — predictable reset tokens, or the reset link/OTP leaking via a response body or referer</li>
+      </ul>
+    </div>
+
+    <div class="entry" data-kw="jwt token decode header payload signature">
+      <h3>JWT tokens</h3>
+      <p>3 base64 segments joined by dots (header.payload.signature) — decode the header+payload with no key needed, since they're just base64, not encrypted:</p>
+      <div class="linkset"><a href="https://jwt.io/" target="_blank">jwt.io decoder</a></div>
+      <p>Worth checking: is <code>alg</code> set to <code>none</code> (some libraries will accept an unsigned token if you just strip the signature)? Is the signing secret something guessable that a tool like <code>hashcat</code> or <code>jwt_tool</code> could brute force?</p>
+    </div>
+
+    <div class="entry" data-kw="url encoding percent decode special characters">
+      <h3>URL encoding</h3>
+      <p><code>%20</code> = space, <code>%2F</code> = /, <code>%3D</code> = =. Decode quickly via Burp Decoder or CyberChef "URL Decode."</p>
+    </div>
+  </section>
+
+  <!-- ===================== STEGO ===================== -->
+  <section class="cat" id="stego">
+    <div class="cat-head"><span class="stamp-tag">STEGO</span><h2>Steganography</h2></div>
+
+    <div class="entry" data-kw="exiftool metadata exif gps image">
+      <h3>Always run exiftool first</h3>
+      <pre>exiftool image.jpg<button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+      <p>Check Comment, Artist, GPS, and any custom fields — flags are often just stuffed directly into metadata.</p>
+    </div>
+
+    <div class="entry" data-kw="binwalk extract embedded file hidden archive carve">
+      <h3>binwalk — find files hidden inside files</h3>
+      <pre>binwalk file.jpg          <span class="cmt"># scan for embedded signatures</span>
+binwalk -e file.jpg       <span class="cmt"># extract anything found</span><button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+      <p>If no binwalk available, try <code>foremost file.jpg</code> or <code>binwalk --dd='.*' file.jpg</code>.</p>
+    </div>
+
+    <div class="entry" data-kw="steghide password embed image audio">
+      <h3>steghide</h3>
+      <pre>steghide info file.jpg
+steghide extract -sf file.jpg   <span class="cmt"># try empty password first, then common ones</span><button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+    </div>
+
+    <div class="entry" data-kw="zsteg png lsb least significant bit">
+      <h3>zsteg (PNG/BMP LSB stego)</h3>
+      <pre>zsteg -a file.png   <span class="cmt"># tries all known LSB extraction methods</span><button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+      <p>If zsteg isn't installed and you can't install it mid-comp, use Stegsolve's bit-plane viewer instead — same idea, visual.</p>
+    </div>
+
+    <div class="entry" data-kw="stegsolve bit plane visual image viewer jar">
+      <h3>StegSolve</h3>
+      <p>GUI tool — flips through colour channels and bit planes visually. Good when you suspect something's hidden but don't know which tool. Also has a "frame browser" for hidden frames in stacked images.</p>
+    </div>
+
+    <div class="entry" data-kw="strings grep flag look for text in binary file">
+      <h3>strings — the laziest first move, and often the winning one</h3>
+      <pre>strings file | grep -i flag
+strings -n 8 file | less   <span class="cmt"># -n 8: only show runs of 8+ printable chars (less noise)</span><button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+    </div>
+
+    <div class="entry" data-kw="audio spectrogram sound morse hidden image waveform sstv">
+      <h3>Audio stego</h3>
+      <p>Hidden images/text are often encoded into the spectrogram. Open in Audacity or Sonic Visualiser → switch view to Spectrogram. Also check for: Morse code beeps, SSTV (sounds like dial-up — decode with an SSTV app), DTMF tones.</p>
+      <div class="linkset"><a href="https://www.audacityteam.org/" target="_blank">Audacity</a></div>
+    </div>
+
+    <div class="entry" data-kw="whitespace zero width unicode invisible character stego text">
+      <h3>Whitespace / zero-width / invisible-character stego</h3>
+      <p>If a text file "looks empty" or has odd trailing whitespace, it may encode bits in tabs/spaces, or hide data in zero-width Unicode characters (invisible in normal rendering but present in the raw bytes).</p>
+      <div class="linkset">
+        <a href="https://330k.github.io/misc_tools/unicode_steganography.html" target="_blank">zero-width char decoder</a>
+      </div>
+    </div>
+
+    <div class="entry" data-kw="qr code barcode scan unreadable corrupted">
+      <h3>QR codes / barcodes that won't scan</h3>
+      <p>Often deliberately corrupted/inverted/missing a corner. Try inverting colours, fixing contrast, or rebuilding the missing corner manually — QR has heavy error correction, it tolerates a lot of damage.</p>
+    </div>
+  </section>
+
+  <!-- ===================== FORENSICS ===================== -->
+  <section class="cat" id="forensics">
+    <div class="cat-head"><span class="stamp-tag">FORENSICS</span><h2>Forensics</h2></div>
+
+    <div class="entry" data-kw="zip password crack john hashcat archive extract">
+      <h3>Password-protected zip/7z/rar</h3>
+      <pre>zip2john file.zip > hash.txt
+john hash.txt --wordlist=/usr/share/wordlists/rockyou.txt
+<span class="cmt"># or, fast brute force for short numeric/short passwords:</span>
+fcrackzip -u -D -p /usr/share/wordlists/rockyou.txt file.zip<button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+      <p>Check the challenge text/title for a password hint first — beginner challenges usually give it to you somewhere instead of expecting a real crack.</p>
+    </div>
+
+    <div class="entry" data-kw="dns zone transfer axfr nslookup dig record types">
+      <h3>DNS zones &amp; zone transfers</h3>
+      <p>A <strong>zone</strong> is the chunk of the DNS namespace one nameserver is authoritative for (e.g. everything under <code>example.com</code>). A <strong>zone transfer</strong> (AXFR) is meant for syncing between a domain's own primary/secondary nameservers — but if it's misconfigured to allow transfers from anyone, you can dump the entire zone (every subdomain, every record) in one request:</p>
+      <pre>dig axfr example.com @ns1.example.com
+nslookup -type=ns example.com    <span class="cmt"># find the nameservers first</span><button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+      <table>
+        <tr><th>Record type</th><th>Holds</th></tr>
+        <tr><td>A</td><td>IPv4 address</td></tr>
+        <tr><td>AAAA</td><td>IPv6 address</td></tr>
+        <tr><td>MX</td><td>mail server(s)</td></tr>
+        <tr><td>TXT</td><td>arbitrary text — flags are sometimes hidden directly in a TXT record</td></tr>
+        <tr><td>NS</td><td>authoritative nameservers for the zone</td></tr>
+        <tr><td>CNAME</td><td>alias pointing to another hostname</td></tr>
+      </table>
+    </div>
+
+    <div class="entry" data-kw="git history hidden commit log diff repository">
+      <h3>Git repo forensics</h3>
+      <pre>git log --all --oneline
+git diff <span class="cmt">&lt;commit1&gt; &lt;commit2&gt;</span>
+git log -p -- secret.txt   <span class="cmt"># history of one file, including deleted versions</span><button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+      <p>Flags are commonly hidden in an old commit that was later "removed" — they're still in history.</p>
+    </div>
+
+    <div class="entry" data-kw="disk image memory dump mount volatility autopsy">
+      <h3>Disk/memory images</h3>
+      <p>Unlikely at non-advanced level, but if it appears: mount disk images read-only and browse with a file manager; <code>strings</code> + <code>grep -i flag</code> on a raw image is a surprisingly effective shortcut before reaching for Autopsy/Volatility.</p>
+    </div>
+
+    <div class="entry" data-kw="file recovery deleted recycle bin carve foremost photorec">
+      <h3>Recovering deleted/carved files</h3>
+      <pre>foremost -i disk.img -o output/
+photorec disk.img<button class="copy-btn" onclick="copyBlock(this)">copy</button></pre>
+    </div>
+  </section>
+
+  <!-- ===================== OSINT ===================== -->
+  <section class="cat" id="osint">
+    <div class="cat-head"><span class="stamp-tag">OSINT</span><h2>Open-Source Intelligence</h2></div>
+
+    <div class="entry" data-kw="reverse image search find location photo">
+      <h3>Reverse image search (use 2–3, results differ a lot)</h3>
+      <div class="linkset">
+        <a href="https://images.google.com/" target="_blank">Google Images</a>
+        <a href="https://yandex.com/images/" target="_blank">Yandex Images (often best for faces/locations)</a>
+        <a href="https://www.bing.com/visualsearch" target="_blank">Bing Visual Search</a>
+        <a href="https://tineye.com/" target="_blank">TinEye</a>
+      </div>
+    </div>
+
+    <div class="entry" data-kw="geolocation geoguessr find this place clues sign language">
+      <h3>Geolocation from a photo</h3>
+      <ul class="tight">
+        <li>Check EXIF for embedded GPS first — <code>exiftool</code> before anything visual</li>
+        <li>Road markings, license plates, plug sockets, writing direction → narrow country/region fast</li>
+        <li>Sun direction + shadows → rough latitude/hemisphere</li>
+        <li>Cross-check distinctive landmarks/signage text on Google Maps Street View for the suspected area</li>
+      </ul>
+    </div>
+
+    <div class="entry" data-kw="username search social media find account person enumeration">
+      <h3>Username &amp; social media enumeration</h3>
+      <p>Find every platform a given username/handle exists on, then cross-reference the profiles for matching photos, bios, locations, and post timestamps to confirm it's the same person:</p>
+      <div class="linkset">
+        <a href="https://whatsmyname.app/" target="_blank">WhatsMyName (username → platforms)</a>
+        <a href="https://namechk.com/" target="_blank">Namechk</a>
+      </div>
+      <ul class="tight">
+        <li>Same profile photo reused across platforms is a strong identity link — reverse-image-search it</li>
+        <li>Check pinned/old posts for geotags, employer mentions, or other accounts linked in bio</li>
+        <li>LinkedIn for real name + employer; Twitter/X and Instagram for casual posts that leak location/routine</li>
+      </ul>
+    </div>
+
+    <div class="entry" data-kw="whois domain ip lookup registration owner">
+      <h3>WHOIS / domain &amp; IP info</h3>
+      <div class="linkset">
+        <a href="https://who.is/" target="_blank">who.is</a>
+        <a href="https://www.shodan.io/" target="_blank">Shodan (internet-connected devices)</a>
+      </div>
+    </div>
+
+    <div class="entry" data-kw="wayback machine archived old website history">
+      <h3>Old/deleted web pages</h3>
+      <div class="linkset"><a href="https://web.archive.org/" target="_blank">Wayback Machine</a></div>
+    </div>
+
+    <div class="entry" data-kw="google dork search operator advanced filetype site">
+      <h3>Google dorking — the operators worth memorizing</h3>
+      <table>
+        <tr><th>Operator</th><th>Use</th></tr>
+        <tr><td><code>site:example.com</code></td><td>only results from this domain</td></tr>
+        <tr><td><code>filetype:pdf</code></td><td>only this file type</td></tr>
+        <tr><td><code>intext:"flag{"</code></td><td>page contains this literal text</td></tr>
+        <tr><td><code>"exact phrase"</code></td><td>exact match search</td></tr>
+        <tr><td><code>-word</code></td><td>exclude a term</td></tr>
+      </table>
+    </div>
+
+    <div class="entry" data-kw="coordinates gps decimal degrees minutes seconds convert">
+      <h3>Coordinate format conversion</h3>
+      <p>If you get DMS (e.g. 1°17'N 103°51'E) but need decimal for Google Maps: <code>degrees + minutes/60 + seconds/3600</code>. Or just paste DMS straight into Google Maps search box — it auto-converts.</p>
+    </div>
+  </section>
+
+  <!-- ===================== REFERENCE TABLES ===================== -->
+  <section class="cat" id="refs">
+    <div class="cat-head"><span class="stamp-tag">QUICK REF</span><h2>Reference Tables</h2></div>
+
+    <div class="entry" data-kw="file magic bytes signature header hex identify">
+      <h3>File signatures (magic bytes) — first bytes of common files</h3>
+      <table>
+        <tr><th>Hex (first bytes)</th><th>File type</th></tr>
+        <tr><td><code>FF D8 FF</code></td><td>JPEG</td></tr>
+        <tr><td><code>89 50 4E 47</code></td><td>PNG</td></tr>
+        <tr><td><code>47 49 46 38</code></td><td>GIF</td></tr>
+        <tr><td><code>25 50 44 46</code></td><td>PDF (<code>%PDF</code>)</td></tr>
+        <tr><td><code>50 4B 03 04</code></td><td>ZIP (also .docx/.xlsx/.jar/.apk — all zip-based)</td></tr>
+        <tr><td><code>52 61 72 21</code></td><td>RAR</td></tr>
+        <tr><td><code>7F 45 4C 46</code></td><td>ELF (Linux executable)</td></tr>
+        <tr><td><code>4D 5A</code></td><td>EXE (Windows, "MZ")</td></tr>
+        <tr><td><code>49 44 33</code></td><td>MP3 (ID3 tag)</td></tr>
+        <tr><td><code>52 49 46 46</code></td><td>WAV/AVI ("RIFF" container)</td></tr>
+      </table>
+      <p>If <code>file</code>/<code>xxd</code> shows none of these, the header may be deliberately corrupted — try patching the first few bytes to match the expected signature.</p>
+    </div>
+
+    <div class="entry" data-kw="ascii table printable characters decimal hex">
+      <h3>ASCII quick anchors</h3>
+      <table>
+        <tr><th>Range</th><th>Contains</th></tr>
+        <tr><td>48–57</td><td>digits 0–9</td></tr>
+        <tr><td>65–90</td><td>A–Z</td></tr>
+        <tr><td>97–122</td><td>a–z</td></tr>
+        <tr><td>32</td><td>space</td></tr>
+      </table>
+      <p>Trick: lowercase = uppercase + 32. So if you see decimal/hex bytes in the 60s–70s range that don't make a word, try +32 or -32.</p>
+    </div>
+
+    <div class="entry" data-kw="flag format ctf braces wrapper">
+      <h3>Flag format</h3>
+      <p>Check the rules/scoreboard for the exact wrapper before submitting — typically something like <code>flag{...}</code> or event-specific, e.g. <code>YCEP{...}</code>. If your decoded output is close but submission fails, you're probably missing/mismatching the wrapper, not wrong on the content.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Personal study aid — not affiliated with CSA / YCEP. Verify your event's specific rules on AI/tool usage before relying on this during the actual competition.
+</footer>
+
+<script>
+  const search = document.getElementById('search');
+  const entries = Array.from(document.querySelectorAll('.entry'));
+  const sections = Array.from(document.querySelectorAll('section.cat'));
+  const hitCount = document.getElementById('hitCount');
+
+  function normalize(s){ return s.toLowerCase(); }
+
+  function filter(){
+    const q = normalize(search.value.trim());
+    let visible = 0;
+
+    entries.forEach(e => {
+      const haystack = normalize((e.dataset.kw || '') + ' ' + e.textContent);
+      const match = q === '' || haystack.includes(q);
+      e.classList.toggle('hidden', !match);
+      if (match) visible++;
+    });
+
+    sections.forEach(sec => {
+      const totalInSection = sec.querySelectorAll('.entry').length;
+      if (totalInSection === 0) return;
+      const visibleInSection = sec.querySelectorAll('.entry:not(.hidden)').length;
+      sec.style.display = (q !== '' && visibleInSection === 0) ? 'none' : '';
+    });
+
+    hitCount.textContent = q === '' ? '' : `${visible} match${visible===1?'':'es'}`;
+  }
+
+  search.addEventListener('input', filter);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== search) {
+      e.preventDefault();
+      search.focus();
+    }
+  });
+
+  function copyBlock(btn){
+    const pre = btn.parentElement;
+    const text = pre.innerText.replace('copy','').trim();
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1200);
+    });
+  }
+</script>
+
+</body>
+</html>
